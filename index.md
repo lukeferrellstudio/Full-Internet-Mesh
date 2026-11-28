@@ -1,3 +1,9 @@
+---
+layout: default
+title: Relational State Meshes
+---
+
+
 # Relational State Meshes: High-Density 3D Bitmap Encoding and Delta-Driven Peer-to-Peer Propagation
 
 **Version 1.0 | Technical White Paper**
