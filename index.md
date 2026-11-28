@@ -26,7 +26,7 @@ Traditional internet protocols treat every node as a passive client pulling heav
 1. **Storage Amplification:** The same static artifacts are mirrored millions of times across content delivery networks (CDNs) and client caches.
 2. **Synchronization Overhead:** Discovering *what has changed* across a global graph requires heavy indexing servers and constant polling.
 
-A **Relational State Mesh** inverts this model. Every participating device maintains a tiny, evolving 3D state lattice—a **$10 \times 10 \times 10$ voxel cube**—that acts as a dynamic radar of network state, semantic context, and routing coordinates.
+A **Relational State Mesh** inverts this model. Every participating device maintains a tiny, evolving 3D state lattice—a **10 X 10 X 10 voxel cube**—that acts as a dynamic radar of network state, semantic context, and routing coordinates.
 
 ---
 
@@ -126,4 +126,4 @@ To remain viable at global scale, the protocol enforces three strict safeguards:
 
 ## 7. Conclusion
 
-A $10 \times 10 \times 10$ relational bitmap cannot hold the raw bytes of the internet inside 3 kilobytes—nor does it need to. By respecting Shannon's conservation of distinguishable states while exploiting high-dimensional relational geometry, dynamical matrix refits, and the massive latent capacity of millions of 100 MB+ edge devices already in our pockets, a **Relational State Mesh** separates lightweight global awareness from heavy payload transport. State flows like waves across a tensioned lattice; bulk data rests quietly across the collective edge until called.
+A 10 X 10 X 10 relational bitmap cannot hold the raw bytes of the internet inside 3 kilobytes—nor does it need to. By respecting Shannon's conservation of distinguishable states while exploiting high-dimensional relational geometry, dynamical matrix refits, and the massive latent capacity of millions of 100 MB+ edge devices already in our pockets, a **Relational State Mesh** separates lightweight global awareness from heavy payload transport. State flows like waves across a tensioned lattice; bulk data rests quietly across the collective edge until called.
