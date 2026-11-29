@@ -9,7 +9,7 @@ title: Relational State Meshes
 
 **Version 1.1 · Research proposal · November 28, AD 2026**
 
-[Standalone preface](preface.html) · [Known gaps and open questions](research-questions.html) · [Repository](https://github.com/lukeferrellstudio/Full-Internet-Mesh)
+[Standalone preface](preface.html) · [Known gaps and open questions](research-questions.html) · [Repository](https://github.com/lukeferrellstudio/Full-Internet-Mesh) [Relational State Meshes](relationalstatemeshes.md)
 
 ## Preface: the central invention
 
