@@ -3,133 +3,163 @@ layout: default
 title: Relational State Meshes
 ---
 
+# Relational State Meshes
 
-# Relational State Meshes: High-Density 3D Bitmap Encoding and Delta-Driven Peer-to-Peer Propagation
+## An evolving-state internet across everyday devices
 
-**Version 1.0 | Technical White Paper**
+**Version 1.1 · Research proposal · November 28, AD 2026**
+
+[Standalone preface](preface.html) · [Known gaps and open questions](research-questions.html) · [Repository](https://github.com/lukeferrellstudio/Full-Internet-Mesh)
+
+## Preface: the central invention
+
+The central proposal is to separate **informational awareness from physical possession of information**. Each participating device maintains a compact, evolving relational state that helps it discover relevant information. Exact content remains distributed across the mesh and is fetched when needed.
+
+Imagine 100 million handheld devices contributing storage, computation, and connectivity. New information and changes propagate as compact updates between peers. Those updates reshape local states, potentially allowing devices to discover relevant material without carrying every underlying object or a complete global catalog.
+
+This applies to **any digitally representable information**: documents, code, records, observations, messages, images, audio, video, and changing application state. The proposed combination of bounded relational state, incremental propagation, and associative discovery is the subject of this research. The three-dimensional lattice is a candidate mechanism within that architecture.
+
+The goal is an **evolving-state internet** whose participants maintain useful, partial awareness of a much larger information environment. The unresolved challenge is turning that awareness into reliable discovery and exact retrieval under real storage, bandwidth, energy, and connectivity limits.
+
+![Two layers of the proposed mesh: compact awareness updates between devices, and exact content retrieval from distributed storage.](assets/images/mesh-architecture.svg)
+
+*Conceptual architecture. Arrows show proposed message paths, not measured network performance.*
+
+## 1. What is established, proposed, and unknown?
+
+| Status | Meaning in this proposal |
+| :--- | :--- |
+| Established building blocks | Content hashes, peer lookup, replicated state, gossip dissemination, and erasure coding provide useful starting points. Their guarantees depend on their specific protocols and assumptions. |
+| Proposed integration | Bounded relational state on devices, updated through compact messages, supports associative discovery alongside a separate exact retrieval layer. |
+| Research hypothesis | A spatial lattice and relational readout may retain useful discovery signals more efficiently than alternative summaries under some workloads. |
+| Unproven outcome | Reliable semantic routing, useful long-term memory, and practical operation across 100 million mobile devices remain to be demonstrated. |
+
+This document specifies a direction and a test program. It does not claim a working implementation, a measured compression advantage, or a complete replacement for existing internet infrastructure.
+
+## 2. Three cooperating layers
+
+| Layer | Stores or computes | Necessary accounting |
+| :--- | :--- | :--- |
+| Relational awareness | Bounded summaries of subscribed topics, recent changes, and possibly routing hints | State size, precision, false positives, missed results, and freshness |
+| Protocol and discovery | Decoder or model, peer contacts, identities, version metadata, candidate manifests, and lookup rules | Model size, routing tables, logs, indexes, signatures, and update costs |
+| Exact content | Objects or reconstructable shards, addressed by cryptographic hashes | Storage, redundancy, repair traffic, retention, and online availability |
+
+No single small cube is assumed to contain an exact global index. Any content identifiers, manifests, or peer tables held outside it count toward the full system budget. Large shared models also count, including their distribution and upgrades.
+
+### From a new object to an exact result
+
+1. **Publish:** a device stores an object, computes its content hash, and creates versioned metadata. Durable publication requires enough peers to accept the object or its shards.
+2. **Advertise:** a bounded update describes the change to relevant peers. Topic selection, quotas, expiry, and duplicate suppression control its spread.
+3. **Discover:** a query interacts with local relational state to propose topics, candidate objects, or peers worth asking. This semantic step is the main experimental component.
+4. **Resolve:** a separate lookup mechanism resolves a candidate identifier to providers and a manifest. A conventional distributed hash table is a practical baseline.
+5. **Retrieve and verify:** the requester fetches sufficient data, reconstructs if needed, and verifies the content hash. Author signatures and version rules establish provenance; a matching hash alone does not establish truth.
+
+**Semantic Routing Gradients** is a working name for a possible mechanism that uses local state to choose promising peers. A semantic similarity score does not automatically provide a network route. The project must define the score, how neighbors advertise useful state, how forwarding makes progress, and how searches escape loops or dead ends.
+
+## 3. The lattice and its information budget
+
+A 10 × 10 × 10 lattice has 1,000 voxels. With three 8-bit channels per voxel, it contains **24,000 bits = 3,000 bytes** before metadata. Its physical configuration count is exactly 2^24,000.
+
+Reading different paths through the same cube can generate many sequences. Those sequences share the same stored values. Counting paths or possible interpretations does not increase the independent information physically stored in the cube. If a path key, decoder, model, or external database supplies additional information, that information belongs in the accounting.
+
+| Candidate mechanism | What it might contribute | What must be demonstrated |
+| :--- | :--- | :--- |
+| Local and skip-path traversal | Structured readout of distributed patterns | Better discovery per total byte and unit of computation |
+| Rule-constrained transitions | Compact representation of predictable changes | Explicit transition rules and cost of exceptions/history |
+| Complex-valued channels | Phase-sensitive representation and readout | Defined encoding, numerical precision, and measured retrieval benefit |
+| Topological features | Summaries that tolerate selected perturbations | Which invariants retain useful information and at what cost |
+
+The earlier path-count expression mixed possible paths with independently stored states. It is not a capacity multiplier. The earlier self-avoiding-walk constant for a six-neighbor cubic lattice also cannot be applied to a 26-neighbor lattice. Neither quantity establishes an encoding advantage.
+
+Neural-network weights illustrate how learned structure can support generalization, but they are not a lossless archive of all training information. Similarly, a bounded relational cube may summarize patterns while losing details. Exact facts and files require the separate content layer.
+
+## 4. How state might evolve
+
+A candidate real-valued update is:
+
+```text
+v_next = Q(tanh(A v + B u - γ L v))
+```
+
+Here, `v` is the local state, `u` an accepted update, `A` a mixing or retention operator, `B` an input projection, `L` a positive-semidefinite graph Laplacian, `γ ≥ 0` a coupling strength, and `Q` the chosen quantization rule. This is an experimental family, not a completed protocol. Complex-valued variants need separate definitions and analysis.
+
+The negative Laplacian term expresses diffusive coupling under this sign convention. For fixed operators, real-valued `tanh` before quantization, and an identical input, `||A - γL||₂ < 1` is a sufficient contraction condition for that update map. A bound on `A` alone is insufficient for the combined operator. Quantization, changing operators, message order, and different inputs require additional analysis. Bounded numerical values do not establish preserved information, semantic usefulness, or agreement between peers.
+
+A dense 3,000 × 3,000 float32 matrix occupies **36 MB**. A vector of 3,000 float32 values occupies **12 KB**, while 3,000 complex64 values occupy **24 KB**. Returning to a 3 KB state requires quantization, with its error measured. Sparse, structured, shared, or implicit operators could reduce cost, but must be specified.
+
+### Agreement and individual state are different requirements
+
+Devices can hold different topic subscriptions and different lossy awareness states. They still need interoperable schemas and a reliable way to resolve exact objects and versions.
+
+Where replicas must agree on records, use an explicit merge or ordering protocol. Nonlinear updates are generally sensitive to arrival order; replaying the same events in another order may produce another cube. Delta-state CRDTs offer an established approach for suitable replicated data types, but an arbitrary nonlinear cube update is not automatically a CRDT. [1]
+
+## 5. A scenario with 100 million handheld devices
+
+The following is capacity arithmetic, using decimal units. It is a scenario, not a claim about adoption, available storage, or the size of the world's archive.
+
+| Contribution per device | Devices | Aggregate raw capacity |
+| :--- | ---: | ---: |
+| 100 MB | 100 million | 10 PB |
+| 1 GB | 100 million | 100 PB |
+| 20 GB | 100 million | 2 EB |
+| 50 GB | 100 million | 5 EB |
+| 20 GB | 1 billion | 20 EB |
+
+**20 EB is 0.02 ZB.** The earlier draft incorrectly treated this scale as sufficient for a multi-zettabyte archive. No claim about storing the entire internet follows from these totals. Usable unique capacity is lower after redundancy, metadata, reserved space, and retention policies. Online retrievability also depends on which devices are reachable and where each object's shards reside.
+
+For illustration, three full copies of every object would reduce a 10 PB raw pool to at most about **3.33 PB of unique payload**, before other overhead. Erasure coding changes that tradeoff; it provides recovery only while enough valid shards remain available.
+
+![Capacity examples for 100 million devices: 100 MB each yields 10 PB, 1 GB yields 100 PB, and 20 GB yields 2 EB. A separate bandwidth example shows the cost of sending every update to every device.](assets/images/mesh-scale.svg)
+
+### Small updates still have a global cost
+
+Broadcasting one 256-byte update to 100 million devices requires about **25.6 GB of aggregate delivered payload**, before duplicates and protocol overhead. At 1,000 such events per second, each device would receive **256 KB/s**, or about **22.1 GB/day**, and aggregate delivery would reach **25.6 TB/s**.
+
+The design therefore needs selective dissemination: subscriptions, domains, regional neighborhoods, aggregation, and demand-driven queries. A device's useful awareness will be partial. Broad reach is a network property to investigate, not a promise that every phone continuously processes every event.
+
+Logarithmic dissemination rounds in favorable gossip models do not imply logarithmic total network traffic. Real performance depends on topology, fan-out, loss, churn, partitions, duplicate suppression, and phone background-execution limits.
+
+### What kind of mesh?
+
+The initial prototype can operate as a peer overlay over existing internet connections. Direct local radio links and store-and-forward encounters are additional transport possibilities. An internet overlay still relies on underlying connectivity. An independent radio mesh needs adequate physical paths, radio capacity, gateways where applicable, and explicit delay expectations. Naming either system a mesh does not supply those links.
+
+## 6. Known gaps and scientific mysteries
+
+The full [research agenda](research-questions.html) separates **19 engineering gaps** from **14 scientific questions**. The most consequential are:
+
+- How a lossy relational state produces candidates that can be resolved to exact content.
+- Whether semantic routing makes reliable progress through peers whose states differ.
+- How much useful information survives repeated updates, and which information is forgotten.
+- Whether a three-dimensional lattice outperforms simpler summaries with equal total resources.
+- How the network limits spam, poisoning, forged identities, and repeated replay.
+- How it handles partitions, rare content, mobile battery limits, and long-term repair.
+
+Signed messages identify keys; they do not prove independent people or truthful observations. Damping repeated signals cannot replace event deduplication or Sybil resistance. A public mesh should also make its publication model explicit: a correction or tombstone can change cooperative feeds, but cannot guarantee erasure of copies already distributed.
+
+## 7. The first experiment
+
+Start with a reproducible simulator and a declared corpus containing text, structured records, code, and media metadata. Use exact object hashes as ground truth. Run small correctness cases before increasing the simulated population; large-scale simulation alone does not establish mobile feasibility.
+
+| Experiment | Comparison | Report |
+| :--- | :--- | :--- |
+| Associative discovery | Lattice vs equal-budget vector summary and conventional index/sketch | Recall, precision, false positives, bytes per successful discovery |
+| Exact resolution | Semantic proposals plus hash lookup vs ordinary hash lookup with known IDs | Lookup success, hop count, latency, failed providers |
+| Evolving memory | Ordered, shuffled, duplicated, and lost updates | Drift, reproducibility, recall by age, forgetting behavior |
+| Churn and partitions | Multiple uptime and failure-correlation patterns | Retrieval availability, recovery time, repair traffic |
+| Adversarial traffic | Replay, fabricated updates, and many malicious identities | Resource amplification, poisoning impact, rejection accuracy |
+| Device feasibility | Measured runs on real handheld devices | Battery use, memory, CPU time, thermal effects, background traffic |
+
+Predeclare datasets, budgets, and success thresholds. Count all models, indexes, routing metadata, and repair traffic. Release seeds and raw measurements. The next milestone is a repeatable end-to-end demonstration: publish an object, propagate an update, discover it from another peer, and retrieve verified bytes under loss and churn.
+
+## 8. Related foundations
+
+1. Paulo Sérgio Almeida, Ali Shoker, and Carlos Baquero, [Delta State Replicated Data Types](https://arxiv.org/abs/1603.01529). A foundation for incremental replicated state with explicit merge and dissemination properties; not a proof of convergence for the proposed nonlinear lattice.
+2. Petar Maymounkov and David Mazières, [Kademlia: A Peer-to-peer Information System Based on the XOR Metric](https://pdos.csail.mit.edu/~petar/papers/maymounkov-kademlia.pdf). A concrete baseline for peer lookup by identifiers; semantic routing remains a separate proposed component.
+
+These foundations help distinguish established components from the proposed integration. A broader prior-art review and measured comparison are still needed before asserting novelty or superiority.
 
 ---
 
-## Abstract
-
-Modern digital infrastructure relies on centralized server farms, redundant storage replication, and bandwidth-heavy payload delivery to synchronize a global datasphere exceeding hundreds of zettabytes. While neural networks demonstrate that human knowledge can be compressed into terabyte-scale weight spaces, edge networking remains bound to flat, file-centric addressing. 
-
-This paper presents an alternative decentralized architecture: a **Relational State Mesh** built around compact, three-dimensional state lattices ($10 \times 10 \times 10$ voxel cubes) coupled with linear and non-linear state-transition operators ($\Delta$). Rather than attempting to violate Shannon's information-theoretic bounds by cramming arbitrary payloads into fixed-size bitmaps, this architecture separates **routing and semantic state** (carried in kilobyte-scale relational cubes) from **bulk payload storage** (sharded across millions of existing edge devices). By leveraging the latent storage and compute capacity of hundreds of millions of consumer devices already in daily circulation—each easily capable of allocating 100 MB to 50 GB—a gossip-driven delta mesh can synchronize global state and index the non-ephemeral web without centralized bottlenecks.
-
----
-
-## 1. Introduction: The Redundancy Trap
-
-Global data generation surpasses 220 zettabytes annually, yet roughly 90% of that volume consists of ephemeral streams, redundant backups, and duplicated media caches. Even within the non-ephemeral stored internet (~13–26 zettabytes), unique human text, code, and structured knowledge represent only a tiny fraction of the total byte footprint.
-
-Traditional internet protocols treat every node as a passive client pulling heavy files from centralized origins. This creates two bottlenecks:
-1. **Storage Amplification:** The same static artifacts are mirrored millions of times across content delivery networks (CDNs) and client caches.
-2. **Synchronization Overhead:** Discovering *what has changed* across a global graph requires heavy indexing servers and constant polling.
-
-A **Relational State Mesh** inverts this model. Every participating device maintains a tiny, evolving 3D state lattice—a **10 X 10 X 10 voxel cube**—that acts as a dynamic radar of network state, semantic context, and routing coordinates.
-
----
-
-## 2. Theoretical Foundation: Combinatorial Relational Encoding
-
-In a conventional bitmap, information resides solely inside independent scalar cells. For a 3D grid of $N = X \times Y \times Z$ voxels where each voxel takes one of $C$ discrete values (e.g., 24-bit RGB where $C = 2^{24}$), the raw state space is:
-
-$$\Omega_{\text{raw}} = C^N$$
-
-For a $10 \times 10 \times 10$ cube ($N = 1,000$), $\Omega_{\text{raw}} = (2^{24})^{1000} \approx 10^{7,224}$ states, requiring exactly **3,000 bytes (~3 KB)** of storage.
-
-### 2.1 Moving from Voxels to Relational Graphs
-Information density increases dramatically when the decoder reads **ordered relationships across space** rather than isolated voxels:
-* **Contiguous Chains ($k$-clusters):** Reading adjacent voxels along 26 possible 3D neighbor vectors forms self-avoiding walks scaling as $\mu^{k-1} C^k$ (where the 3D cubic lattice connective constant $\mu \approx 4.684$).
-* **Non-Local Skip & Line-Jump Vectors:** Allowing traversal rules to skip voxels along $x$, drop across lines in $y$, and step across depth planes in $z$ turns the grid into an addressable permutation space. Selecting an ordered sequence of $k$ voxels out of $N$ yields:
-
-$$\Omega_{\text{relational}} = \sum_{k=1}^{N} \frac{N!}{(N - k)!} C^k$$
-
-For a 3 KB ($10^3$) cube, $1000! \approx 4.02 \times 10^{2,567}$, expanding the distinguishable relational sequence space to **$\sim 4.02 \times 10^{9,791}$**.
-
-### 2.2 Theoretical Multipliers
-To maximize expressive reach within a fixed lattice, the decoder treats the 3D grid as a structured mathematical object rather than a flat lookup table:
-
-| Layer | Mechanism | Governing Math | Role in Mesh |
-| :--- | :--- | :--- | :--- |
-| **Raw Voxel** | Independent cells | $C^N$ | Base physical storage (3 KB – 24 KB) |
-| **Relational Path** | Skips & 3D offsets | $\frac{N!}{(N-k)!} C^k$ | Ordered symbolic & routing sequences |
-| **Game Tree** | Rule-constrained transitions | $b^d$ (branching $\times$ depth) | State-history encoding along the $z$-axis |
-| **Complex Phase** | Paired channels ($R + iG$) | $z_1 z_2 = r_1 r_2 e^{i(\theta_1 + \theta_2)}$ | Non-local holographic interference |
-| **Mesh Topology** | Simplicial complexes | Betti numbers ($\beta_0, \beta_1, \beta_2$) | Noise-resistant structural invariants |
-
----
-
-## 3. Strict Adherence to Shannon's Limits
-
-A rigorous architecture must distinguish between **generative/relational reach (Kolmogorov complexity)** and **unique arbitrary storage capacity (Shannon entropy)**.
-
-### 3.1 The Pigeonhole Boundary
-By Claude Shannon's source coding theorem and the pigeonhole principle, a physical medium containing $N$ voxels of $C$ states possesses at most $2^{N \log_2 C}$ distinct physical configurations. A 3,000-byte cube holds exactly 24,000 bits. No traversal algorithm—whether jumping across $z$-planes, multiplying complex phasors, or computing simplicial homology—can pack more than 24,000 bits of independent, arbitrary entropy into 3,000 bytes without hash collisions.
-
-### 3.2 How the Architecture Satisfies Shannon Rules
-1. **Traversal Keys Live in the Protocol, Not the Cube:** Applying different skip-patterns or phase-keys to extract multiple interpretations from one lattice relies on external rules shared by the network's decoder grammar.
-2. **Lossy State-Space Folding:** When global events stream through a fixed 3 KB cube, older fine-grained details gracefully decay or fold into broader statistical attractors. The cube functions as a **lossy working-memory transducer**, never as an infinite lossless hard drive.
-3. **Separation of Map and Territory:** Exact files, media, and records are *never* compressed inside the 3 KB cube. Instead, the cube stores **relational coordinates and content-addressed pointers** directing queries to the peers holding the underlying data shards.
-
----
-
-## 4. Dynamical Refitting: Evolving the Lattice via $\Delta$ Operators
-
-In a live mesh, nodes do not overwrite their $10 \times 10 \times 10$ cubes with full snapshots. Instead, they exchange compact **delta packets ($\Delta$)** that refit existing state while integrating new signals.
-
-Flatten the cube into a state vector $\mathbf{v}_t \in \mathbb{R}^{3000}$ (or $\mathbb{C}^{3000}$ for complex phase encoding). Upon receiving an incoming mesh delta $\mathbf{u}_t$, the node updates its state via a bounded dynamical operator:
-
-$$\mathbf{v}_{t+1} = \tanh\!\big(\mathbf{A}_t \mathbf{v}_t + \mathbf{B}_t \mathbf{u}_t + \boldsymbol{\gamma} \odot (\mathbf{L}\mathbf{v}_t)\big)$$
-
-* **Basis Rotation ($\mathbf{A}_t \mathbf{v}_t$):** $\mathbf{A}_t$ is a sparse, near-orthogonal transformation matrix with spectral radius $\rho(\mathbf{A}_t) < 1$. Rather than erasing prior state, $\mathbf{A}_t$ rotates existing relational patterns into orthogonal subspaces while guaranteeing stability against runaway feedback loops.
-* **Signal Injection ($\mathbf{B}_t \mathbf{u}_t$):** Projects the incoming delta packet (typically 64 to 512 bytes) across coupled voxel coordinates.
-* **Elastic Mesh Tension ($\mathbf{L}\mathbf{v}_t$):** Treating the 1,000 voxels as a 3D graph connected by neighbor and skip edges, the graph Laplacian $\mathbf{L}$ enforces structural coherence across the lattice.
-* **Bounded Saturation ($\tanh$):** Prevents numerical overflow across millions of sequential updates, forcing new and old information to settle into a shared equilibrium.
-
----
-
-## 5. Internet-Scale Propagation on Existing Edge Hardware
-
-Propagating global state across a decentralized mesh does not require specialized supercomputers. It relies on two properties already present in modern consumer hardware: **ubiquitous 100 MB+ edge capacity** and **epidemic gossip routing**.
-
-### 5.1 Leveraging the Existing 100 MB+ Device Footprint
-Hundreds of millions—and globally, billions—of smartphones, laptops, tablets, set-top boxes, and embedded routers already operate with gigabytes of flash storage and RAM. Allocating **100 MB to 50 GB** per device is trivial on modern hardware, yet across a global mesh of $10^8$ to $10^9$ active nodes, that latent capacity scales directly to the size of the non-ephemeral internet:
-
-* **$100\text{ million devices} \times 100\text{ MB}$** = **10 petabytes** (sufficient for the entire text/code index of the public web).
-* **$1\text{ billion devices} \times 20\text{ GB}$** = **20 exabytes** (sufficient to store erasure-coded shards of the world's unique non-ephemeral multimodal archive).
-
-### 5.2 Three-Tier Node Architecture
-
-| Storage Tier | Purpose | Footprint per Device | Shannon Accounting |
-| :--- | :--- | :--- | :--- |
-| **1. Active Pulse Cubes** | Live $10 \times 10 \times 10$ lattices tracking current network state, local neighborhood activity, and subscribed topic lenses. | **3 KB – 1 MB** *(1 to 40 domain cubes)* | Lossy working memory; bounded at $24\text{ kb}$ per cube. |
-| **2. Shared Decoder & Basis** | Static or slowly versioned skip-pattern keys, projection matrices ($\mathbf{A}, \mathbf{B}$), and semantic embeddings. | **50 MB – 250 MB** | Shared algorithmic grammar (Kolmogorov compressor). |
-| **3. Distributed Shard Cache** | Content-addressed, erasure-coded chunks of actual files, media, and historical records cached locally. | **50 MB – 50 GB** *(configurable by device)* | Lossless physical storage distributed across the peer graph. |
-
-### 5.3 Four-Step Global Propagation Loop
-1. **Event Encoding:** When new content is published at an edge node, the node stores the raw payload in its local shard cache, generates a content-addressed hash, and computes a sparse semantic delta $\mathbf{u}_t$.
-2. **Gossip Diffusion:** The origin node transmits the compact delta (< 1 KB) to 4–8 peer neighbors sharing compatible domain traversal keys. Within $\mathcal{O}(\log N)$ hops, the delta ripples across millions of devices, refitting their $10 \times 10 \times 10$ cubes.
-3. **Associative Discovery:** Any user querying the mesh matches their query vector against their local $10 \times 10 \times 10$ cubes. Resonant phase and skip-path alignments reveal *what* exists and *which topological direction* holds the content.
-4. **Targeted Payload Retrieval:** Only when a user explicitly requests the underlying artifact does the mesh route a direct peer-to-peer fetch to the nodes holding the corresponding erasure-coded shards—keeping background network traffic restricted to kilobyte-scale state deltas.
-
----
-
-## 6. Failure Modes and Engineering Safeguards
-
-To remain viable at global scale, the protocol enforces three strict safeguards:
-* **Eigenvalue Damping:** Transformation matrices $\mathbf{A}_t$ are strictly constrained ($\|\mathbf{A}_t\|_2 \le 0.98$) so viral rumors or cyclic gossip loops naturally attenuate unless reinforced by independent, cryptographically signed observations.
-* **Domain Sharding:** Rather than forcing one 3 KB cube to track every topic on Earth simultaneously, devices maintain separate $10 \times 10 \times 10$ cubes per namespace (e.g., global alerts, regional mesh routing, technical repositories, cultural feeds).
-* **Erasure-Coded Redundancy:** Bulk shards in Tier 3 use Reed-Solomon or fountain codes across overlapping peer neighborhoods so node churn (devices going offline) never results in permanent data loss.
-
----
-
-## 7. Conclusion
-
-A 10 X 10 X 10 relational bitmap cannot hold the raw bytes of the internet inside 3 kilobytes—nor does it need to. By respecting Shannon's conservation of distinguishable states while exploiting high-dimensional relational geometry, dynamical matrix refits, and the massive latent capacity of millions of 100 MB+ edge devices already in our pockets, a **Relational State Mesh** separates lightweight global awareness from heavy payload transport. State flows like waves across a tensioned lattice; bulk data rests quietly across the collective edge until called.
-
-
+The project's ambition is a shared, evolving information environment sustained by everyday devices. Its central test is whether bounded local awareness can make a distributed body of exact information usefully discoverable at a practical cost.
 
 <meta name="google-site-verification" content="AzkITxRXrDqBoxsbuh_W4DbR6m4XM0apkyDfPNGRV0I" />
-
-
