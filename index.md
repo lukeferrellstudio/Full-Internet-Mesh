@@ -163,3 +163,8 @@ These foundations help distinguish established components from the proposed inte
 The project's ambition is a shared, evolving information environment sustained by everyday devices. Its central test is whether bounded local awareness can make a distributed body of exact information usefully discoverable at a practical cost.
 
 <meta name="google-site-verification" content="AzkITxRXrDqBoxsbuh_W4DbR6m4XM0apkyDfPNGRV0I" />
+
+<link rel="canonical" href="https://lukeferrellstudio.github.io/Full-Internet-Mesh/" />
+
+
+
